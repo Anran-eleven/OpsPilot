@@ -91,6 +91,8 @@ def test_browser_smoke_console_output_is_ascii_safe():
 def test_render_demo_defaults_to_rule_fallback_and_local_history():
     render_config = (ROOT / "render.yaml").read_text(encoding="utf-8")
 
+    assert "plan: free" in render_config
+    assert "region: singapore" in render_config
     assert 'MYSQL_HISTORY_ENABLED\n        value: "false"' in render_config
     assert "AI_API_KEY" not in render_config
     assert "AI_BASE_URL" not in render_config
