@@ -9,7 +9,7 @@ OpsPilot 是面向数据运营、产品运营和经营分析岗位的单文件 C
 | 入口 | 当前状态 |
 | --- | --- |
 | Render 在线 Demo | [打开 OpsPilot 公网演示](https://opspilot-o5kj.onrender.com) |
-| 1–2 分钟演示视频 | **待录制并作为 GitHub Release 资产发布** |
+| 1–2 分钟演示视频 | [观看 1 分 33 秒完整流程](https://github.com/Anran-eleven/OpsPilot/releases/tag/v1.0.0) |
 | 本地运行 | `http://127.0.0.1:5000` |
 
 > 免费实例闲置后可能冷启动，请预留约 1 分钟。
@@ -28,7 +28,9 @@ OpsPilot 是面向数据运营、产品运营和经营分析岗位的单文件 C
 
 ### 数据概览
 
-[![OpsPilot 桌面端数据概览](docs/assets/dashboard-desktop.png)](docs/assets/dashboard-desktop.png)
+点击下方截图可观看 1 分 33 秒在线演示：
+
+[![OpsPilot 桌面端数据概览](docs/assets/dashboard-desktop.png)](https://github.com/Anran-eleven/OpsPilot/releases/tag/v1.0.0)
 
 <table>
   <tr>
