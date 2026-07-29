@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="OpsPilot CSV 运营分析工作台" />
+    <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+    <title>OpsPilot · 运营分析工作台</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">跳到主要内容</a>
+    <div id="app" class="app-shell">
+      <aside class="sidebar" aria-label="主导航">
+        <a class="brand" href="/" aria-label="OpsPilot 首页">
+          <span class="brand-mark" aria-hidden="true">✦</span>
+          <span><strong>OpsPilot</strong><small>运营分析工作台</small></span>
+        </a>
+        <nav>
+          <button class="nav-item active" type="button" data-view="overview">数据概览</button>
+          <button class="nav-item" type="button" data-view="analysis">运营分析</button>
+          <button class="nav-item" type="button" data-view="insight">AI 洞察</button>
+          <button class="nav-item" type="button" data-view="report">运营周报</button>
+          <button class="nav-item" type="button" data-view="history">分析历史</button>
+          <button class="nav-item" type="button" data-view="settings">项目设置</button>
+        </nav>
+        <p class="privacy-note">原始 CSV 仅在本次请求内存中处理，不保存到服务器或发送给 AI。</p>
+      </aside>
+
+      <main id="main-content" tabindex="-1">
+        <header class="topbar">
+          <strong class="mobile-brand">OpsPilot</strong>
+          <label class="mobile-nav-label"><span class="visually-hidden">移动端导航</span><select id="mobile-nav" class="mobile-nav" aria-label="移动端导航"><option value="overview">数据概览</option><option value="analysis">运营分析</option><option value="insight">AI 洞察</option><option value="report">运营周报</option><option value="history">分析历史</option><option value="settings">项目设置</option></select></label>
+          <div class="header-actions">
+            <button id="demo-button" class="secondary-button" type="button">使用示例数据</button>
+            <button id="upload-button" class="upload-button" type="button">上传 CSV</button>
+          </div>
+        </header>
+
+        <div class="content">
+          <section class="welcome">
+            <div>
+              <span id="service-status" class="status-dot">正在检查服务</span>
+              <h1>把一份 CSV 变成可解释的运营结论</h1>
+              <p>上传数据并确认字段映射，所有业务指标由 Python 后端确定性计算。</p>
+            </div>
+          </section>
+
+          <div id="error-region" class="error-banner" role="alert" tabindex="-1" hidden></div>
+
+          <section id="status-region" class="status-card" aria-live="polite" data-state="idle">
+            <div>
+              <span class="status-label">当前状态</span>
+              <h2>等待上传数据</h2>
+              <p>支持 UTF-8、UTF-8-SIG 和 GB18030，最大 5MB / 50,000 行。</p>
+            </div>
+            <button class="inline-action" type="button" data-action="upload">选择 CSV</button>
+          </section>
+
+          <form id="filter-form" class="filter-bar" aria-label="后端分析筛选" hidden>
+            <label>开始日期<input name="dateFrom" type="date" /></label>
+            <label>结束日期<input name="dateTo" type="date" /></label>
+            <label>渠道<select name="channels"><option value="">全部渠道</option></select></label>
+            <label>商品<select name="products"><option value="">全部商品</option></select></label>
+            <button class="secondary-button" type="submit">应用筛选</button>
+            <button class="text-button" type="reset">重置</button>
+          </form>
+
+          <section class="metric-grid" aria-label="核心指标">
+            <article class="metric-card" data-metric="totalSales"><span>总销售额</span><strong>--</strong><small>有效订单支付金额之和</small></article>
+            <article class="metric-card" data-metric="validOrders"><span>有效订单</span><strong>--</strong><small>按订单编号去重</small></article>
+            <article class="metric-card" data-metric="payingUsers"><span>支付用户</span><strong>--</strong><small>取决于用户字段</small></article>
+            <article class="metric-card" data-metric="averageOrderValue"><span>平均客单价</span><strong>--</strong><small>总销售额 ÷ 有效订单数</small></article>
+          </section>
+
+          <section class="dashboard-grid">
+            <article class="card chart-card wide-card">
+              <header><div><span class="eyebrow">趋势</span><h2>销售与订单趋势</h2></div></header>
+              <div id="trend-chart" class="chart" role="img" aria-label="销售与订单趋势图"></div>
+              <p id="trend-summary" class="chart-summary">完成分析后展示每日销售额与订单量。</p>
+            </article>
+            <article class="card chart-card">
+              <header><div><span class="eyebrow">转化</span><h2>运营漏斗</h2></div></header>
+              <div id="funnel-chart" class="chart" role="img" aria-label="运营漏斗图"></div>
+              <p id="funnel-summary" class="chart-summary">缺少漏斗字段时会明确说明。</p>
+            </article>
+            <article class="card chart-card">
+              <header><div><span class="eyebrow">渠道</span><h2>渠道贡献</h2></div></header>
+              <div id="channel-chart" class="chart" role="img" aria-label="渠道销售额图"></div>
+              <p id="channel-summary" class="chart-summary">完成分析后展示渠道结构。</p>
+            </article>
+            <article class="card chart-card">
+              <header><div><span class="eyebrow">商品</span><h2>商品 Top 10</h2></div></header>
+              <div id="product-chart" class="chart" role="img" aria-label="商品销售额排行图"></div>
+              <p id="product-summary" class="chart-summary">完成分析后展示商品排行。</p>
+            </article>
+          </section>
+
+          <section class="lower-grid">
+            <article class="card compact-card">
+              <header><div><span class="eyebrow">可信度</span><h2>数据质量</h2></div><strong id="quality-score">--</strong></header>
+              <ul id="quality-list" class="plain-list"><li>等待分析</li></ul>
+            </article>
+            <article class="card compact-card">
+              <header><div><span class="eyebrow">行动线索</span><h2>规则异常</h2></div></header>
+              <ul id="anomaly-list" class="plain-list"><li>分析后展示可验证的异常事实。</li></ul>
+            </article>
+          </section>
+
+          <section id="insight-panel" class="feature-panel card" tabindex="-1">
+            <header>
+              <div><span class="eyebrow">汇总解释</span><h2>AI 洞察</h2></div>
+              <div class="panel-actions"><span id="insight-source" class="source-badge">尚未生成</span><button id="generate-insight" class="secondary-button" type="button">生成洞察</button></div>
+            </header>
+            <p class="panel-note">仅发送周期、指标、分组摘要、漏斗、质量和规则异常；不会发送 CSV、预览行或用户级明细。</p>
+            <p id="insight-overview" class="insight-overview">完成一次分析后可生成；AI 不可用时自动使用规则模板。</p>
+            <div class="insight-columns">
+              <div><h3>亮点</h3><ul id="insight-highlights" class="plain-list"><li>尚未生成</li></ul></div>
+              <div><h3>风险</h3><ul id="insight-risks" class="plain-list"><li>尚未生成</li></ul></div>
+              <div><h3>行动</h3><ul id="insight-actions" class="plain-list"><li>尚未生成</li></ul></div>
+            </div>
+          </section>
+
+          <section id="report-panel" class="feature-panel card" tabindex="-1">
+            <header>
+              <div><span class="eyebrow">可编辑交付物</span><h2>运营周报</h2></div>
+              <div class="panel-actions">
+                <label class="inline-label">类型<select id="report-type"><option value="brief">简洁版</option><option value="detailed">详细版</option></select></label>
+                <button id="generate-report" class="secondary-button" type="button">生成周报</button>
+              </div>
+            </header>
+            <p id="report-source" class="panel-note">尚未生成。规则模板可在无 API Key 时使用。</p>
+            <textarea id="report-editor" rows="16" aria-label="可编辑运营周报" placeholder="生成后可在这里编辑，内容不会被后台自动覆盖。"></textarea>
+            <footer class="editor-actions"><button id="copy-report" class="secondary-button" type="button">复制</button><button id="download-report" class="upload-button" type="button">下载 Markdown</button></footer>
+          </section>
+
+          <section id="history-panel" class="feature-panel card" tabindex="-1">
+            <header>
+              <div><span class="eyebrow">浏览器本地优先</span><h2>分析历史</h2></div>
+              <div class="panel-actions"><span id="history-count" class="source-badge">0 / 20</span><span id="sync-status" class="panel-note">仅本地</span></div>
+            </header>
+            <p class="panel-note">只保存项目元数据和聚合结果，不保存原始 CSV 或用户级明细。恢复历史后可查看汇总；重新计算需要再次选择 CSV。</p>
+            <div id="history-list" class="history-list"><p class="empty-copy">暂无历史记录</p></div>
+          </section>
+
+          <section id="settings-panel" class="feature-panel card" tabindex="-1">
+            <header><div><span class="eyebrow">口径管理</span><h2>项目设置</h2></div></header>
+            <form id="project-settings-form" class="settings-grid">
+              <label>项目名称<input name="projectName" maxlength="120" placeholder="未命名分析" /></label>
+              <label>有效订单状态<input name="validStatuses" value="paid, completed" aria-describedby="status-help" /></label>
+              <label>核心指标下降阈值（%）<input name="declineThreshold" type="number" min="0" max="100" value="10" /></label>
+              <label>客单价波动阈值（%）<input name="aovChangeThreshold" type="number" min="0" max="500" value="30" /></label>
+              <label>质量评分阈值<input name="qualityThreshold" type="number" min="0" max="100" value="80" /></label>
+              <label>默认周报类型<select name="reportType"><option value="brief">简洁版</option><option value="detailed">详细版</option></select></label>
+              <label>AI 失败重试<select name="aiMaxRetries"><option value="0">不重试，直接降级</option><option value="1">最多重试 1 次</option></select></label>
+              <p id="status-help" class="settings-help">修改有效状态或异常阈值后必须由后端重新分析；恢复的历史若没有原始 File，会要求重新选择 CSV。</p>
+              <div class="settings-actions"><button id="reopen-mapping" class="secondary-button" type="button">修改字段映射</button><button class="upload-button" type="submit">保存并重新分析</button></div>
+            </form>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <input id="file-input" type="file" accept=".csv,text/csv" hidden />
+
+    <dialog id="upload-dialog" aria-labelledby="wizard-title">
+      <form id="mapping-form" method="dialog">
+        <header class="dialog-header">
+          <div><span class="eyebrow">CSV 分析向导</span><h2 id="wizard-title">上传并确认字段</h2></div>
+          <button id="close-dialog" class="icon-button" type="button" aria-label="关闭上传向导">×</button>
+        </header>
+        <ol class="stepper" aria-label="上传步骤">
+          <li data-step="1" class="active"><span>1</span>上传预览</li>
+          <li data-step="2"><span>2</span>字段映射</li>
+          <li data-step="3"><span>3</span>质量确认</li>
+        </ol>
+
+        <section class="wizard-panel" data-panel="1">
+          <div id="file-summary" class="file-summary">正在读取 CSV…</div>
+          <div class="table-scroll"><table><thead id="preview-head"></thead><tbody id="preview-body"></tbody></table></div>
+        </section>
+
+        <section class="wizard-panel" data-panel="2" hidden>
+          <p class="helper">必需字段标有 *。系统只推荐映射，最终口径由你的选择决定。</p>
+          <div id="mapping-grid" class="mapping-grid"></div>
+        </section>
+
+        <section class="wizard-panel" data-panel="3" hidden>
+          <div id="confirmation-summary" class="confirmation-summary"></div>
+          <label class="checkbox-row"><input id="confirm-analysis" type="checkbox" /> 我已确认字段映射与有效订单口径</label>
+        </section>
+
+        <footer class="dialog-actions">
+          <button id="wizard-back" class="text-button" type="button" hidden>上一步</button>
+          <span class="dialog-spacer"></span>
+          <button id="wizard-next" class="secondary-button" type="button">下一步</button>
+          <button id="analyze-button" class="upload-button" type="button" hidden>开始分析</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <script src="{{ url_for('static', filename='vendor/echarts.min.js') }}"></script>
+    <script type="module" src="{{ url_for('static', filename='js/app.js') }}"></script>
+  </body>
+</html>
