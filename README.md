@@ -166,5 +166,6 @@ MySQL 只保存匿名项目元数据、设置、聚合指标、异常、洞察�
 - [1–2 分钟演示脚本](docs/DEMO_SCRIPT.md)
 - [用户验证记录模板](docs/USER_FEEDBACK_TEMPLATE.md)
 - [分阶段实施与验收记录](docs/IMPLEMENTATION_PLAN.md)
+- [MySQL 学习指南](docs/MYSQL_LEARNING_GUIDE.md)
 
 面试表述在公网发布前保持为：“本地 V1.0；真实 AI 与公网部署待凭据联调。”发布并通过线上冒烟后再更新为：“公开演示版已部署；AI 默认使用规则降级，真实供应商调用尚未验证。”
