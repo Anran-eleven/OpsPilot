@@ -8,11 +8,13 @@ OpsPilot 是面向数据运营、产品运营和经营分析岗位的单文件 C
 
 | 入口 | 当前状态 |
 | --- | --- |
-| Render 在线 Demo | **待公开仓库发布后回填** |
-| 1–2 分钟演示视频 | **待在线地址可用后录制** |
+| Render 在线 Demo | [打开 OpsPilot 公网演示](https://opspilot-o5kj.onrender.com) |
+| 1–2 分钟演示视频 | **待录制并作为 GitHub Release 资产发布** |
 | 本地运行 | `http://127.0.0.1:5000` |
 
-> 【真实完成状态】本地 V1.0 已完成并通过自动化测试；当前不把项目描述为已上线商业产品，也不声称已经获得真实业务验证。
+> 免费实例闲置后可能冷启动，请预留约 1 分钟。
+>
+> 【真实完成状态】公开演示版已部署并通过线上冒烟；真实 AI 供应商尚未使用凭据联调，也尚未获得真实业务验证。
 
 ## 三步体验
 
@@ -80,7 +82,8 @@ flowchart LR
 - 服务、路由和仓库覆盖率：`89%`
 - 隔离 MySQL 8.4 真实 CRUD 集成：`2 passed`
 - 原生 JavaScript 历史与趋势轴测试：通过
-- Playwright 完整流程：1440、768、390px，无控制台错误和关键横向溢出
+- Playwright 本地与 Render 公网完整流程：1440、768、390px，无控制台错误和关键横向溢出
+- Render 公网 API：首页、健康检查、示例模式、20 行预览、非法扩展名和 5MB 限制通过
 
 ```powershell
 # 生产依赖与 Python 测试
@@ -107,7 +110,7 @@ python tools\run_mysql_integration.py
 浏览器工具也可验收公开地址：
 
 ```powershell
-python tools\run_browser_smoke.py --base-url https://your-service.example
+python tools\run_browser_smoke.py --base-url https://opspilot-o5kj.onrender.com
 ```
 
 ## 本地运行
@@ -144,7 +147,7 @@ flask --app app run --debug
 - 后端：Python 3.11、Flask 3.1.3、pandas 2.3.3
 - 历史：localStorage；可选 MySQL 8 + 参数化 PyMySQL
 - 测试：pytest、pytest-cov、原生 Node JS 测试、Python Playwright
-- 部署准备：Gunicorn、Render Blueprint、`/api/health`
+- 部署：Gunicorn、Render Blueprint、`/api/health`，公网演示已发布
 
 ## 可选 AI 与 MySQL
 
@@ -156,7 +159,7 @@ MySQL 只保存匿名项目元数据、设置、聚合指标、异常、洞察�
 
 - 【现状】示例模式、CSV 上传、字段映射、内存 ETL、确定性指标、筛选、异常、规则洞察、周报和本地历史已实现。
 - 【现状】本机隔离 MySQL 8.4 匿名汇总 CRUD 已通过集成测试。
-- 【计划实现/待验证】Render 公网地址尚未发布；发布后需要执行线上浏览器冒烟。
+- 【现状】Render 公网演示已发布，线上 API 与 1440、768、390px 浏览器完整流程已通过。
 - 【计划实现/待验证】真实 AI 供应商尚未使用凭据联调，公网演示默认展示规则降级。
 - 【计划实现/待验证】尚未完成 3–5 位目标用户的任务验证，因此不声称真实业务效果。
 - 【暂不实现】账号系统、多文件关联、原始明细持久化、Hadoop/Spark 集群和自动营销执行。
@@ -168,4 +171,4 @@ MySQL 只保存匿名项目元数据、设置、聚合指标、异常、洞察�
 - [分阶段实施与验收记录](docs/IMPLEMENTATION_PLAN.md)
 - [MySQL 学习指南](docs/MYSQL_LEARNING_GUIDE.md)
 
-面试表述在公网发布前保持为：“本地 V1.0；真实 AI 与公网部署待凭据联调。”发布并通过线上冒烟后再更新为：“公开演示版已部署；AI 默认使用规则降级，真实供应商调用尚未验证。”
+当前面试表述：“公开演示版已部署；AI 默认使用规则降级，真实供应商调用尚未验证。”
